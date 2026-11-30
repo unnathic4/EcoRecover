@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | EcoRecover</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="customer-dashboard">
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+
+        <div class="dashboard-logo">🌱 EcoRecover</div>
+
+        <p class="sidebar-label">ADMIN MENU</p>
+
+        <a href="/admin/dashboard" class="sidebar-link active">
+            🏠 Dashboard
+        </a>
+
+        <a href="#users" class="sidebar-link">
+            👥 Manage Users
+        </a>
+
+        <a href="#technician-approvals" class="sidebar-link">
+            🧑‍🔧 Technician Approval
+        </a>
+
+        <a href="#technician-assignments" class="sidebar-link">
+            📋 Technician Assignment
+        </a>
+
+        <a href="#components" class="sidebar-link">
+            📦 Component Management
+        </a>
+
+        <a href="#verification" class="sidebar-link">
+            🔍 Verification Monitoring
+        </a>
+
+        <a href="#valuations" class="sidebar-link">
+            💰 Valuation Management
+        </a>
+
+        <a href="#marketplace" class="sidebar-link">
+            🛒 Marketplace Management
+        </a>
+
+        <a href="#bidding" class="sidebar-link">
+            🏆 Bidding Management
+        </a>
+
+        <a href="/" class="sidebar-link">
+            🌐 Visit Homepage
+        </a>
+
+        <form action="{{ url_for('logout') }}" method="POST" class="sidebar-logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="sidebar-link logout-link">↪ Logout</button>
+        </form>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+        <!-- Header -->
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Monitor and manage the EcoRecover platform.</p>
+            </div>
+
+            <div class="customer-profile">
+                <span>🛡️</span>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Platform Management</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- Welcome -->
+        <section class="dashboard-welcome">
+
+            <div>
+                <h2>Welcome, Administrator! 🌱</h2>
+
+                <p>
+                    Manage users, monitor component recovery,
+                    oversee verification and supervise marketplace activities.
+                </p>
+            </div>
+
+            <a href="#users" class="dashboard-button">
+                Manage Platform →
+            </a>
+
+        </section>
+
+
+        <!-- Statistics -->
+        <section class="dashboard-stats">
+
+            <div class="stat-card">
+                <span>👥</span>
+                <h3>0</h3>
+                <p>Total Users</p>
+            </div>
+
+            <div class="stat-card">
+                <span>📦</span>
+                <h3>0</h3>
+                <p>Component Submissions</p>
+            </div>
+
+            <div class="stat-card">
+                <span>🔍</span>
+                <h3>0</h3>
+                <p>Pending Verification</p>
+            </div>
+
+            <div class="stat-card">
+                <span>🏆</span>
+                <h3>0</h3>
+                <p>Total Bids</p>
+            </div>
+
+        </section>
+
+
+        <!-- User Management -->
+        <section class="dashboard-panel" id="users">
+
+            <h2>User Management</h2>
+
+            <p>
+                Monitor registered customers, technicians and buyers.
+                Administrator access should be restricted to authorized accounts.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="submission-table">
+
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Account Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td colspan="5">
+                                No user records available.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Technician Approval -->
+        <section class="dashboard-panel" id="technician-approvals">
+
+            <h2>Technician Approval</h2>
+
+            <p>
+                Review technician applications. Only pending applications
+                can be approved or rejected.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="submission-table">
+                    <thead>
+                        <tr>
+                            <th>Applicant ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Registration Date</th>
+                            <th>Approval Status</th>
+                            <th>Admin Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for applicant in technician_applicants %}
+                        <tr>
+                            <td>{{ applicant.user_id }}</td>
+                            <td>{{ applicant.full_name }}</td>
+                            <td>{{ applicant.email }}</td>
+                            <td>{{ applicant.phone or "Not provided" }}</td>
+                            <td>{{ applicant.created_at }}</td>
+                            <td>{{ applicant.approval_status }}</td>
+                            <td>
+                                {% if applicant.approval_status == "Pending Approval" %}
+                                    <div class="bid-actions">
+                                        <form
+                                            action="{{ url_for('approve_technician', technician_id=applicant.user_id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Approve this technician account?');"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+                                            <button
+                                                type="submit"
+                                                class="dashboard-button"
+                                            >
+                                                Approve
+                                            </button>
+                                        </form>
+                                        <form
+                                            action="{{ url_for('reject_technician', technician_id=applicant.user_id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Reject this technician registration?');"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+                                            <button
+                                                type="submit"
+                                                class="dashboard-button reject-button"
+                                            >
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% else %}
+                                    No further actions
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">No technician applications found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- Technician Assignment -->
+        <section class="dashboard-panel" id="technician-assignments">
+
+            <h2>Technician Assignment</h2>
+
+            <p>
+                Assign approved Technicians to components awaiting
+                verification. A pickup address is required.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="submission-table">
+                    <thead>
+                        <tr>
+                            <th>Component ID</th>
+                            <th>Component Category</th>
+                            <th>Customer</th>
+                            <th>Customer Contact</th>
+                            <th>Pickup Address</th>
+                            <th>Assignment Status</th>
+                            <th>Assign Technician</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in assignment_components %}
+                        <tr>
+                            <td>{{ item.component_id }}</td>
+                            <td>{{ item.component_name }}</td>
+                            <td>{{ item.customer_name or "Unavailable" }}</td>
+                            <td>
+                                {{ item.customer_email or "Email unavailable" }}
+                                <br>
+                                {{ item.customer_phone or "Phone unavailable" }}
+                            </td>
+                            <td>{{ item.pickup_address or "Not provided" }}</td>
+                            <td>
+                                {{ item.assignment_status or "Unassigned" }}
+                                {% if item.assigned_technician_name %}
+                                    <br>
+                                    {{ item.assigned_technician_name }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.assignment_status in ["Assigned", "In Progress"] %}
+                                    Active assignment already exists.
+                                {% elif not item.pickup_address or not item.pickup_address.strip() %}
+                                    Cannot assign without a pickup address.
+                                {% elif not approved_technicians %}
+                                    No approved Technicians are available.
+                                {% else %}
+                                    <form
+                                        action="{{ url_for('assign_technician_to_component', component_id=item.component_id) }}"
+                                        method="POST"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+                                        <label for="technician-{{ item.component_id }}">
+                                            Select Technician for component {{ item.component_id }}
+                                        </label>
+                                        <select
+                                            id="technician-{{ item.component_id }}"
+                                            name="technician_id"
+                                            required
+                                        >
+                                            <option value="">Select approved Technician</option>
+                                            {% for technician in approved_technicians %}
+                                            <option value="{{ technician.user_id }}">
+                                                {{ technician.full_name }} ({{ technician.email }})
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <button
+                                            type="submit"
+                                            class="dashboard-button"
+                                            onclick="return confirm('Assign this Technician to the component?');"
+                                        >
+                                            Assign
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">
+                                No components are awaiting Technician Verification.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- Component Management -->
+        <section class="dashboard-panel" id="components">
+
+            <h2>Component Management</h2>
+
+            <p>
+                Monitor electronic component submissions
+                received from customers.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="submission-table">
+
+                    <thead>
+                        <tr>
+                            <th>Component ID</th>
+                            <th>Component Category</th>
+                            <th>Customer</th>
+                            <th>AI Identification</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td colspan="5">
+                                No component submissions available.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Verification Monitoring -->
+        <section class="dashboard-panel" id="verification">
+
+            <h2>Verification Monitoring</h2>
+
+            <p>
+                Monitor technician inspections and component
+                recovery classifications.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="submission-table">
+
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Technician</th>
+                            <th>Component</th>
+                            <th>Classification</th>
+                            <th>Verification Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td colspan="5">
+                                No verification records available.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Valuation Management -->
+        <section class="dashboard-panel" id="valuations">
+
+            <h2>Valuation Management</h2>
+
+            <p>
+                Manually record reference and estimated values for components
+                with completed technician verification.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p class="flash-message {{ category }}" role="status">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="table-wrapper">
+                <table class="submission-table">
+                    <thead>
+                        <tr>
+                            <th>Component ID</th>
+                            <th>Component</th>
+                            <th>Technician Condition</th>
+                            <th>Verification Date</th>
+                            <th>Valuation Status / Details</th>
+                            <th>Manual Valuation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in valuation_components %}
+                        <tr>
+                            <td>{{ item.component_id }}</td>
+                            <td>{{ item.component_name }}</td>
+                            <td>{{ item.final_condition }}</td>
+                            <td>{{ item.verified_at }}</td>
+                            <td>
+                                {% if item.valuation_id %}
+                                    <strong>Valuation recorded</strong>
+                                    <p>Reference: ₹{{ item.reference_price }}</p>
+                                    <p>Estimated: ₹{{ item.estimated_value }}</p>
+                                    <p>
+                                        Condition Factor:
+                                        {{ item.condition_factor if item.condition_factor is not none else "-" }}
+                                    </p>
+                                    <p>{{ item.valuation_notes or "-" }}</p>
+                                    <small>Saved: {{ item.valued_at }}</small>
+                                {% else %}
+                                    Awaiting valuation
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not item.valuation_id %}
+                                <form
+                                    action="{{ url_for('submit_valuation') }}"
+                                    method="POST"
+                                >
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+                                    <input type="hidden"
+                                           name="component_id"
+                                           value="{{ item.component_id }}">
+
+                                    <label>
+                                        Reference Price (₹)
+                                        <input type="number"
+                                               name="reference_price"
+                                               min="0.01"
+                                               step="0.01"
+                                               required>
+                                    </label>
+
+                                    <label>
+                                        Estimated Value (₹)
+                                        <input type="number"
+                                               name="estimated_value"
+                                               min="0.01"
+                                               step="0.01"
+                                               required>
+                                    </label>
+
+                                    <label>
+                                        Condition Factor (optional)
+                                        <input type="number"
+                                               name="condition_factor"
+                                               step="0.01">
+                                    </label>
+
+                                    <label>
+                                        Valuation Notes (optional)
+                                        <textarea name="valuation_notes"
+                                                  rows="3"></textarea>
+                                    </label>
+
+                                    <button type="submit"
+                                            class="dashboard-button">
+                                        Save Valuation
+                                    </button>
+                                </form>
+                                {% else %}
+                                    No duplicate valuation allowed.
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6">
+                                No completed technician verifications available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- Marketplace Management -->
+        <section class="dashboard-panel" id="marketplace">
+
+            <h2>Marketplace Management</h2>
+
+            <p>
+                Monitor reusable components approved for
+                buyer marketplace listings.
+            </p>
+
+            <div class="component-grid">
+
+                <div class="component-item">
+                    💾 RAM
+                    <p>Marketplace listing monitoring</p>
+                </div>
+
+                <div class="component-item">
+                    💿 SSD
+                    <p>Marketplace listing monitoring</p>
+                </div>
+
+                <div class="component-item">
+                    🔋 Battery
+                    <p>Marketplace listing monitoring</p>
+                </div>
+
+                <div class="component-item">
+                    🖥️ Motherboard
+                    <p>Marketplace listing monitoring</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Bidding Management -->
+        <section class="dashboard-panel" id="bidding">
+
+            <h2>Competitive Bidding Management</h2>
+
+            <p>
+                Monitor buyer offers and bidding activities
+                for verified reusable components.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="submission-table">
+
+                    <thead>
+                        <tr>
+                            <th>Bid ID</th>
+                            <th>Component</th>
+                            <th>Buyer</th>
+                            <th>Bid Amount</th>
+                            <th>Bid Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for bid in bidding_records %}
+                        <tr>
+                            <td>{{ bid.bid_id }}</td>
+                            <td>{{ bid.component_name or "Unavailable" }}</td>
+                            <td>{{ bid.buyer_name or "Unavailable" }}</td>
+                            <td>₹{{ bid.bid_amount }}</td>
+                            <td>{{ bid.bid_status }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5">No bidding records available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            © 2026 EcoRecover | Administration Portal
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
